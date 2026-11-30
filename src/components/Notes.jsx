@@ -53,9 +53,19 @@ const [note, setNewNote] = useState(() => {
     setNewNote({ ...note, [name]: value });
   }
 
-  const handleDelete = useCallback((id) => {
-    setNotes((prevNotes) => prevNotes.filter((item) => item.id !== id));
-  }, [notes])
+const handleDelete = useCallback(async (id) => {
+    try {
+      const res = await fetch(API_URL + '/notes/' + id, {
+        method: 'DELETE',
+      })
+      if (!res.ok) {
+        throw new Error('The server answered ' + res.status)
+      }
+      setNotes((prevNotes) => prevNotes.filter((item) => item.id !== id))
+    } catch (err) {
+      setError(err.message)
+    }
+  }, [])
 
 async function handleSubmit(e) {
   e.preventDefault();
